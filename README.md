@@ -1,25 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Breeze Studio
 
-# Run and deploy your AI Studio app
+Interactive wind-physics stage with microphone blow detection, 3D animated characters and photo/video backgrounds.
 
-This contains everything you need to run your app locally.
+## Run
+```
+npm install
+npm run dev
+```
 
-View your app in AI Studio: https://ai.studio/apps/a94f68ca-c4b4-43e6-a1ae-103f650c5ba6
+## Add your own character
+1. Compress the model first (gltf.report or `npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024`). Target: under 3 MB.
+2. Put the `.glb` in `public/models/`.
+3. Add one entry in `src/data/builtinAssets.ts` (with `credit` text).
 
-## Run Locally
+## Backgrounds
+`public/places/` holds videos (video1-5.mp4, 720p/960px, no audio) and photos. Add an entry in `src/data/builtinAssets.ts` (video) or `src/data/studioCatalog.ts` (photo).
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
-
-## Built-in characters & places
-- `public/models/` : mia.glb, dancer.glb, ranma.glb (Models tab -> tap to load)
-- `public/places/` : place1-5.mp4 + .jpg posters (Places tab -> tap to play)
-- To add more: drop a .glb in `public/models/` and add a line in `src/data/builtinAssets.ts`.
+## Licenses
+Each character's license is in `credit` inside `src/data/builtinAssets.ts`. CC-BY needs the author credit shown; CC-BY-NC (Mia) is not allowed in a commercial app. Garnet (Final Fantasy) and Ranma are copyrighted characters: remove them before a public or commercial release.

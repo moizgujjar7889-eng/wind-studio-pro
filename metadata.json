@@ -1,6 +1,7 @@
 {
   "name": "Breeze Studio",
   "description": "Interactive wind-physics fashion stage with real microphone blow detection, expressive animated models, customizable frocks, and scenic locations.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "microphone"
+  ]
 }

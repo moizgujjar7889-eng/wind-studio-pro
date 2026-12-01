@@ -713,6 +713,7 @@ export default function App() {
                           key={item.id}
                           type="button"
                           disabled={importLoading}
+                          title={item.credit}
                           onClick={() => handleLoadBuiltinCharacter(item)}
                           className={`flex items-center gap-2.5 min-w-[185px] p-2 rounded-xl border text-left transition-colors shrink-0 cursor-pointer disabled:opacity-60 ${
                             isSelected

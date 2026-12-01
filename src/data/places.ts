@@ -7,7 +7,7 @@ export interface PlaceItem {
   src: string;
   posterOrThumb: string;
   envHdr?: string;
-  breezePreset: number;
+  breezePreset: number; // 0 to 1
 }
 
 export const PLACES: PlaceItem[] = [

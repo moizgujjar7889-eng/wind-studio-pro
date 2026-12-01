@@ -1,15 +1,17 @@
+export type ModelFormat = 'glb' | 'fbx';
+
 export interface CharacterItem {
   id: string;
   name: string;
   src: string;
-  format: 'glb' | 'fbx';
+  format: ModelFormat;
 }
 
 export const CHARACTERS: CharacterItem[] = [
   { id: 'garnet', name: 'Garnet', src: '/assets/characters/garnet.glb', format: 'glb' },
-  { id: 'anna-summer', name: 'Anna Summer Dress', src: '/assets/characters/anna-summer-dress.glb', format: 'glb' },
-  { id: 'blonde-gray', name: 'Blonde Gray Dress', src: '/assets/characters/blonde-gray-dress.glb', format: 'glb' },
-  { id: 'brown-halter', name: 'Brown Halter Dress', src: '/assets/characters/brown-halter-dress.glb', format: 'glb' },
+  { id: 'anna-summer-dress', name: 'Anna Summer Dress', src: '/assets/characters/anna-summer-dress.glb', format: 'glb' },
+  { id: 'blonde-gray-dress', name: 'Blonde Gray Dress', src: '/assets/characters/blonde-gray-dress.glb', format: 'glb' },
+  { id: 'brown-halter-dress', name: 'Brown Halter Dress', src: '/assets/characters/brown-halter-dress.glb', format: 'glb' },
   { id: 'cream-underdress', name: 'Cream Underdress', src: '/assets/characters/cream-underdress.glb', format: 'glb' },
   { id: 'elegance-dress', name: 'Elegance Dress', src: '/assets/characters/elegance-dress.glb', format: 'glb' },
   { id: 'ginget', name: 'Ginget', src: '/assets/characters/ginget.glb', format: 'glb' },
@@ -17,7 +19,7 @@ export const CHARACTERS: CharacterItem[] = [
   { id: 'gown-navy-court', name: 'Gown Navy Court', src: '/assets/characters/gown-navy-court.glb', format: 'glb' },
   { id: 'gown-red-renaissance', name: 'Gown Red Renaissance', src: '/assets/characters/gown-red-renaissance.glb', format: 'glb' },
   { id: 'kira', name: 'Kira', src: '/assets/characters/kira.glb', format: 'glb' },
-  { id: 'long-hair-mini', name: 'Long Hair Mini Dress', src: '/assets/characters/long-hair-mini-dress.glb', format: 'glb' },
+  { id: 'long-hair-mini-dress', name: 'Long Hair Mini Dress', src: '/assets/characters/long-hair-mini-dress.glb', format: 'glb' },
   { id: 'mannequin-anna', name: 'Mannequin Anna', src: '/assets/characters/mannequin-anna.glb', format: 'glb' },
   { id: 'melisa', name: 'Melisa', src: '/assets/characters/melisa.glb', format: 'glb' },
   { id: 'mia', name: 'Mia', src: '/assets/characters/mia.glb', format: 'glb' },

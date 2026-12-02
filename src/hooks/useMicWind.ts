@@ -7,7 +7,7 @@ interface UseMicWindOptions {
 
 export function useMicWind({
   sensitivity = 1.6,
-  smoothing = 0.82,
+  smoothing = 0.8,
 }: UseMicWindOptions = {}) {
   const [isListening, setIsListening] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
@@ -87,7 +87,7 @@ export function useMicWind({
           sumSquares += normalized * normalized;
         }
         const rms = Math.sqrt(sumSquares / dataArray.length);
-        const amplified = Math.min(1, Math.max(0, (rms - 0.015) * 8 * sensitivity));
+        const amplified = Math.min(1, Math.max(0, (rms - 0.014) * 8.5 * sensitivity));
 
         smoothValueRef.current =
           smoothValueRef.current * smoothing + amplified * (1 - smoothing);
@@ -98,7 +98,7 @@ export function useMicWind({
 
       rafRef.current = requestAnimationFrame(tick);
     } catch {
-      setError('Mic blocked. Use Wind slider.');
+      setError('Mic permission blocked. Use slider.');
       setIsListening(false);
     }
   }, [sensitivity, smoothing, stopMic]);

@@ -7,7 +7,7 @@ export interface PlaceItem {
   src: string;
   posterOrThumb: string;
   envHdr?: string;
-  breezePreset: number; // 0 to 1
+  breezePreset: number;
 }
 
 export const PLACES: PlaceItem[] = [
@@ -139,4 +139,3 @@ export const PLACES: PlaceItem[] = [
     breezePreset: 0.7,
   },
 ];
-```[cite: 54]

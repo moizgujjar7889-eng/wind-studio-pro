@@ -51,7 +51,6 @@ export function App() {
     sensitivity,
   });
 
-  // Preload top models silently in background so switching feels instant
   useEffect(() => {
     prefetchCharacterModels(CHARACTERS);
   }, []);
@@ -145,9 +144,7 @@ export function App() {
         </button>
       ) : (
         <>
-          {/* Top Glassmorphic HUD */}
           <div className="pointer-events-none absolute top-3 inset-x-3 z-10 flex items-center justify-between gap-2">
-            {/* Active Character & Place Status Pill */}
             <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/75 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-xl">
               <button
                 type="button"
@@ -179,7 +176,6 @@ export function App() {
               </button>
             </div>
 
-            {/* Quick Action Pills */}
             <div className="pointer-events-auto flex items-center gap-1.5">
               <button
                 type="button"
@@ -212,9 +208,7 @@ export function App() {
             </div>
           </div>
 
-          {/* Bottom Floating Studio Dock */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 p-3 pb-4">
-            {/* PLACES DRAWER */}
             {activeTab === 'places' && (
               <div className="pointer-events-auto flex w-full max-w-2xl flex-col gap-2 rounded-2xl border border-white/15 bg-slate-950/85 p-2.5 shadow-2xl backdrop-blur-2xl">
                 <div className="flex items-center justify-between gap-2 px-0.5">
@@ -294,7 +288,6 @@ export function App() {
               </div>
             )}
 
-            {/* MODELS & DRESSES DRAWER */}
             {activeTab === 'models' && (
               <div className="pointer-events-auto flex w-full max-w-2xl flex-col gap-2 rounded-2xl border border-white/15 bg-slate-950/85 p-2.5 shadow-2xl backdrop-blur-2xl">
                 <div className="flex items-center justify-between gap-2 px-0.5">
@@ -360,7 +353,6 @@ export function App() {
               </div>
             )}
 
-            {/* WIND & STUDIO FX DRAWER */}
             {activeTab === 'studio' && (
               <div className="pointer-events-auto flex w-full max-w-md flex-col gap-2.5 rounded-2xl border border-white/15 bg-slate-950/90 px-4 py-3 shadow-2xl backdrop-blur-2xl">
                 <div className="flex items-center justify-between text-xs">
@@ -448,7 +440,6 @@ export function App() {
                   />
                 </div>
 
-                {/* Lighting Mood + Toggles */}
                 <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
                   <div className="flex items-center gap-1 rounded-lg bg-white/5 p-0.5">
                     {(['studio', 'golden', 'moonlight'] as const).map((mood) => (
@@ -509,7 +500,6 @@ export function App() {
               </div>
             )}
 
-            {/* Main Compact Floating Pill Bar */}
             <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/85 p-1.5 shadow-2xl backdrop-blur-2xl">
               <button
                 type="button"

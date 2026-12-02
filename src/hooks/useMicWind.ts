@@ -41,7 +41,7 @@ export function useMicWind({
   const startMic = useCallback(async () => {
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError('Microphone is not supported in this browser.');
+      setError('Mic unsupported on this browser.');
       return;
     }
 
@@ -98,7 +98,7 @@ export function useMicWind({
 
       rafRef.current = requestAnimationFrame(tick);
     } catch {
-      setError('Microphone permission denied or unavailable. Use manual wind slider.');
+      setError('Mic blocked. Use Wind slider.');
       setIsListening(false);
     }
   }, [sensitivity, smoothing, stopMic]);

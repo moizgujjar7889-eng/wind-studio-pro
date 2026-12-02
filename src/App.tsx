@@ -1,20 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { PLACES, type PlaceItem } from './data/places';
 import { CHARACTERS, type CharacterItem } from './data/characters';
 import { useMicWind } from './hooks/useMicWind';
 import { StageCanvas } from './components/StageCanvas';
 
+type DockTab = 'none' | 'places' | 'models' | 'wind';
+
 export function App() {
   const [selectedPlaceId, setSelectedPlaceId] = useState<string>(PLACES[0].id);
   const [selectedCharacterId, setSelectedCharacterId] = useState<string>(CHARACTERS[0].id);
+  const [unavailableIds, setUnavailableIds] = useState<Record<string, true>>({});
   const [manualWind, setManualWind] = useState<number>(PLACES[0].breezePreset);
   const [sensitivity, setSensitivity] = useState<number>(1.6);
   const [animPlaying, setAnimPlaying] = useState<boolean>(true);
   const [resetSignal, setResetSignal] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState<DockTab>('places');
 
   const { isListening, micLevel, error: micError, toggleMic } = useMicWind({
     sensitivity,
   });
+
+  const availableCharacters = useMemo(
+    () => CHARACTERS.filter((c) => !unavailableIds[c.id]),
+    [unavailableIds]
+  );
 
   const selectedPlace: PlaceItem = useMemo(
     () => PLACES.find((p) => p.id === selectedPlaceId) ?? PLACES[0],
@@ -22,9 +31,17 @@ export function App() {
   );
 
   const selectedCharacter: CharacterItem = useMemo(
-    () => CHARACTERS.find((c) => c.id === selectedCharacterId) ?? CHARACTERS[0],
-    [selectedCharacterId]
+    () =>
+      availableCharacters.find((c) => c.id === selectedCharacterId) ??
+      availableCharacters[0] ??
+      CHARACTERS[0],
+    [availableCharacters, selectedCharacterId]
   );
+
+  const handleModelFallback = useCallback((failedId: string) => {
+    setUnavailableIds((prev) => ({ ...prev, [failedId]: true }));
+    setSelectedCharacterId('garnet');
+  }, []);
 
   const effectiveWind = useMemo(() => {
     if (isListening) {
@@ -33,133 +50,190 @@ export function App() {
     return manualWind;
   }, [isListening, manualWind, micLevel]);
 
+  const toggleTab = (tab: DockTab) => {
+    setActiveTab((prev) => (prev === tab ? 'none' : tab));
+  };
+
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-slate-950 text-white select-none">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950 text-white select-none">
       <StageCanvas
         place={selectedPlace}
         character={selectedCharacter}
         windStrength={effectiveWind}
         animPlaying={animPlaying}
         resetSignal={resetSignal}
+        onModelFallback={handleModelFallback}
       />
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2.5 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent p-3 sm:p-4">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-slate-900/85 px-4 py-2.5 backdrop-blur-md">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleMic}
-              className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
-                isListening
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              {isListening ? 'Mic Active (Stop)' : 'Enable Mic Blow'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAnimPlaying((prev) => !prev)}
-              className="rounded-xl bg-white/10 px-3 py-2 text-xs font-medium text-white hover:bg-white/20 transition"
-            >
-              {animPlaying ? 'Pause Anim' : 'Play Anim'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setResetSignal((n) => n + 1)}
-              className="rounded-xl bg-white/10 px-3 py-2 text-xs font-medium text-white hover:bg-white/20 transition"
-            >
-              Reset View
-            </button>
-
-            <div className="px-2 text-xs text-slate-300">
-              Wind: <span className="font-semibold text-sky-300">{Math.round(effectiveWind * 100)}%</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-xs text-slate-300">
-              <span>Character</span>
-              <select
-                value={selectedCharacter.id}
-                onChange={(e) => setSelectedCharacterId(e.target.value)}
-                className="rounded-xl border border-white/15 bg-slate-800 px-3 py-1.5 text-xs font-medium text-white focus:border-sky-400 focus:outline-none"
-              >
-                {CHARACTERS.map((charItem) => (
-                  <option key={charItem.id} value={charItem.id}>
-                    {charItem.name} ({charItem.format.toUpperCase()})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex w-28 sm:w-32 items-center gap-2 text-xs text-slate-300">
-              <span>Wind</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={manualWind}
-                onChange={(e) => setManualWind(parseFloat(e.target.value))}
-                className="w-full accent-sky-400"
-              />
-            </label>
-
-            <label className="flex w-24 sm:w-28 items-center gap-2 text-xs text-slate-300">
-              <span>Sens</span>
-              <input
-                type="range"
-                min={0.5}
-                max={3}
-                step={0.1}
-                value={sensitivity}
-                onChange={(e) => setSensitivity(parseFloat(e.target.value))}
-                className="w-full accent-emerald-400"
-              />
-            </label>
-          </div>
+      {/* Top minimal status pill */}
+      <div className="pointer-events-none absolute top-3 inset-x-3 flex items-center justify-between">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/65 px-3 py-1.5 text-xs backdrop-blur-md">
+          <span className="font-semibold text-white">{selectedCharacter.name}</span>
+          <span className="text-white/30">•</span>
+          <span className="text-slate-300">{selectedPlace.name}</span>
         </div>
 
-        {micError && (
-          <div className="pointer-events-auto mx-auto rounded-xl border border-amber-400/30 bg-amber-500/20 px-4 py-1.5 text-xs text-amber-200">
-            {micError}
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setAnimPlaying((prev) => !prev)}
+            className="rounded-full border border-white/10 bg-slate-950/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-slate-900"
+          >
+            {animPlaying ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setResetSignal((n) => n + 1)}
+            className="rounded-full border border-white/10 bg-slate-950/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-slate-900"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Compact Floating Studio Dock */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3 pb-4">
+        {activeTab === 'places' && (
+          <div className="pointer-events-auto flex w-full max-w-2xl gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/80 p-2 backdrop-blur-xl">
+            {PLACES.map((place) => {
+              const active = place.id === selectedPlace.id;
+              return (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPlaceId(place.id);
+                    setManualWind(place.breezePreset);
+                  }}
+                  className={`flex shrink-0 flex-col items-center gap-1 rounded-xl border p-1 transition ${
+                    active
+                      ? 'border-sky-400 bg-sky-500/20'
+                      : 'border-transparent bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  <img
+                    src={place.posterOrThumb}
+                    alt={place.name}
+                    className="h-11 w-16 rounded-lg object-cover"
+                  />
+                  <span className="max-w-[64px] truncate text-[10px] font-medium text-white">
+                    {place.name}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
-        <div className="pointer-events-auto mx-auto flex w-full max-w-6xl gap-2 overflow-x-auto pb-1">
-          {PLACES.map((place) => {
-            const active = place.id === selectedPlace.id;
-            return (
-              <button
-                key={place.id}
-                type="button"
-                onClick={() => {
-                  setSelectedPlaceId(place.id);
-                  setManualWind(place.breezePreset);
-                }}
-                className={`group relative flex shrink-0 items-center gap-2 rounded-xl border p-1.5 pr-3 transition ${
-                  active
-                    ? 'border-sky-400 bg-sky-500/20'
-                    : 'border-white/10 bg-slate-900/80 hover:border-white/25'
-                }`}
-              >
-                <img
-                  src={place.posterOrThumb}
-                  alt={place.name}
-                  className="h-10 w-14 rounded-lg object-cover"
-                />
-                <div className="text-left">
-                  <div className="text-xs font-semibold text-white">{place.name}</div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                    {place.kind}{place.envHdr ? ' · HDR' : ''}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+        {activeTab === 'models' && (
+          <div className="pointer-events-auto flex w-full max-w-2xl gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/80 p-2 backdrop-blur-xl">
+            {availableCharacters.map((charItem) => {
+              const active = charItem.id === selectedCharacter.id;
+              return (
+                <button
+                  key={charItem.id}
+                  type="button"
+                  onClick={() => setSelectedCharacterId(charItem.id)}
+                  className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                    active
+                      ? 'border-sky-400 bg-sky-500/25 text-white'
+                      : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                  }`}
+                >
+                  {charItem.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {activeTab === 'wind' && (
+          <div className="pointer-events-auto flex w-full max-w-md flex-col gap-2.5 rounded-2xl border border-white/10 bg-slate-950/85 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-300">Breeze Strength</span>
+              <span className="font-semibold text-sky-300">
+                {Math.round(effectiveWind * 100)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={manualWind}
+              onChange={(e) => setManualWind(parseFloat(e.target.value))}
+              className="w-full accent-sky-400"
+            />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-300">Mic Sensitivity</span>
+              <span className="font-semibold text-emerald-300">
+                {sensitivity.toFixed(1)}x
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.5}
+              max={3}
+              step={0.1}
+              value={sensitivity}
+              onChange={(e) => setSensitivity(parseFloat(e.target.value))}
+              className="w-full accent-emerald-400"
+            />
+            {micError && (
+              <div className="text-[11px] text-amber-300">{micError}</div>
+            )}
+          </div>
+        )}
+
+        {/* Main Compact Floating Pill Bar */}
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/85 p-1.5 shadow-2xl backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={toggleMic}
+            className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+              isListening
+                ? 'bg-emerald-400 text-slate-950'
+                : 'bg-sky-500 text-slate-950 hover:bg-sky-400'
+            }`}
+          >
+            {isListening ? 'Mic On' : 'Mic Blow'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleTab('places')}
+            className={`rounded-full px-3 py-2 text-xs font-medium transition ${
+              activeTab === 'places'
+                ? 'bg-white/20 text-white'
+                : 'text-slate-300 hover:bg-white/10'
+            }`}
+          >
+            Places
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleTab('models')}
+            className={`rounded-full px-3 py-2 text-xs font-medium transition ${
+              activeTab === 'models'
+                ? 'bg-white/20 text-white'
+                : 'text-slate-300 hover:bg-white/10'
+            }`}
+          >
+            Models
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleTab('wind')}
+            className={`rounded-full px-3 py-2 text-xs font-medium transition ${
+              activeTab === 'wind'
+                ? 'bg-white/20 text-white'
+                : 'text-slate-300 hover:bg-white/10'
+            }`}
+          >
+            Wind {Math.round(effectiveWind * 100)}%
+          </button>
         </div>
       </div>
     </div>

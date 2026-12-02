@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { PlaceItem } from '../data/places';
 import type { CharacterItem } from '../data/characters';
 
@@ -13,6 +15,7 @@ interface StageCanvasProps {
   windStrength: number; // 0 to 1
   animPlaying: boolean;
   resetSignal: number;
+  onModelFallback?: (failedId: string) => void;
 }
 
 function disposeObject3D(root: THREE.Object3D) {
@@ -45,6 +48,7 @@ export function StageCanvas({
   windStrength,
   animPlaying,
   resetSignal,
+  onModelFallback,
 }: StageCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const windRef = useRef(windStrength);
@@ -54,7 +58,6 @@ export function StageCanvas({
   const controlsRef = useRef<OrbitControls | null>(null);
 
   const [isLoadingModel, setIsLoadingModel] = useState(false);
-  const [modelError, setModelError] = useState<string | null>(null);
   const [mediaFallback, setMediaFallback] = useState(false);
 
   useEffect(() => {
@@ -72,13 +75,12 @@ export function StageCanvas({
   useEffect(() => {
     if (resetSignal === 0) return;
     if (cameraRef.current && controlsRef.current) {
-      cameraRef.current.position.set(0, 1.35, 3.2);
-      controlsRef.current.target.set(0, 0.95, 0);
+      cameraRef.current.position.set(0, 1.35, 3.3);
+      controlsRef.current.target.set(0, 0.9, 0);
       controlsRef.current.update();
     }
   }, [resetSignal]);
 
-  // Base WebGL scene + renderer + camera + controls
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const pmremRef = useRef<THREE.PMREMGenerator | null>(null);
@@ -94,7 +96,7 @@ export function StageCanvas({
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 1.35, 3.2);
+    camera.position.set(0, 1.35, 3.3);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -116,7 +118,7 @@ export function StageCanvas({
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0, 0.95, 0);
+    controls.target.set(0, 0.9, 0);
     controlsRef.current = controls;
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.05);
@@ -159,7 +161,6 @@ export function StageCanvas({
     };
   }, []);
 
-  // Environment HDR loader when place has envHdr
   useEffect(() => {
     const scene = sceneRef.current;
     const pmrem = pmremRef.current;
@@ -188,9 +189,7 @@ export function StageCanvas({
           scene.environment = generatedEnv;
         },
         undefined,
-        () => {
-          // Fallback silently to directional/ambient lights if HDR fails
-        }
+        () => {}
       );
     }
 
@@ -206,7 +205,6 @@ export function StageCanvas({
     };
   }, [place.envHdr]);
 
-  // Character loader (.glb + .fbx) + animation loop
   useEffect(() => {
     const scene = sceneRef.current;
     const renderer = rendererRef.current;
@@ -219,7 +217,9 @@ export function StageCanvas({
     let loadedModel: THREE.Object3D | null = null;
 
     setIsLoadingModel(true);
-    setModelError(null);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
 
     const onModelReady = (object: THREE.Object3D, animations: THREE.AnimationClip[]) => {
       if (isDisposed) {
@@ -233,7 +233,7 @@ export function StageCanvas({
       const rawSize = new THREE.Vector3();
       rawBox.getSize(rawSize);
 
-      const targetHeight = 1.8;
+      const targetHeight = 1.75;
       const maxDim = Math.max(rawSize.y, rawSize.x, rawSize.z);
       const scale = rawSize.y > 0 ? targetHeight / rawSize.y : maxDim > 0 ? targetHeight / maxDim : 1;
       loadedModel.scale.setScalar(scale);
@@ -242,7 +242,7 @@ export function StageCanvas({
       const centerX = (box.min.x + box.max.x) / 2;
       const centerZ = (box.min.z + box.max.z) / 2;
       loadedModel.position.x -= centerX;
-      loadedModel.position.y -= box.min.y;
+      loadedModel.position.y -= box.min.y - 0.12;
       loadedModel.position.z -= centerZ;
 
       scene.add(loadedModel);
@@ -260,10 +260,11 @@ export function StageCanvas({
       setIsLoadingModel(false);
     };
 
-    const onModelFail = () => {
-      if (!isDisposed) {
-        setModelError(`Failed to load model: ${character.src}`);
-        setIsLoadingModel(false);
+    const handleLoadFailure = () => {
+      if (isDisposed) return;
+      setIsLoadingModel(false);
+      if (character.id !== 'garnet' && onModelFallback) {
+        onModelFallback(character.id);
       }
     };
 
@@ -273,15 +274,17 @@ export function StageCanvas({
         character.src,
         (fbx) => onModelReady(fbx, fbx.animations || []),
         undefined,
-        onModelFail
+        handleLoadFailure
       );
     } else {
       const gltfLoader = new GLTFLoader();
+      gltfLoader.setDRACOLoader(dracoLoader);
+      gltfLoader.setMeshoptDecoder(MeshoptDecoder);
       gltfLoader.load(
         character.src,
         (gltf) => onModelReady(gltf.scene, gltf.animations || []),
         undefined,
-        onModelFail
+        handleLoadFailure
       );
     }
 
@@ -312,6 +315,7 @@ export function StageCanvas({
     return () => {
       isDisposed = true;
       cancelAnimationFrame(rafId);
+      dracoLoader.dispose();
       if (mixer) {
         mixer.stopAllAction();
       }
@@ -320,7 +324,7 @@ export function StageCanvas({
         disposeObject3D(loadedModel);
       }
     };
-  }, [character.src, character.format]);
+  }, [character.id, character.src, character.format, onModelFallback]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950">
@@ -352,14 +356,8 @@ export function StageCanvas({
       <div ref={containerRef} className="pointer-events-auto absolute inset-0" />
 
       {isLoadingModel && (
-        <div className="pointer-events-none absolute top-4 right-4 rounded-lg bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-sky-200 border border-white/10">
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/75 px-3.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md border border-white/10">
           Loading {character.name}...
-        </div>
-      )}
-
-      {modelError && (
-        <div className="pointer-events-none absolute top-4 left-4 rounded-lg bg-amber-500/95 px-3 py-2 text-xs font-semibold text-slate-950">
-          {modelError}
         </div>
       )}
     </div>

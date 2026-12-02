@@ -1,5 +1,3 @@
-TSX icon
-upgrade_v4/App
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   PLACES,

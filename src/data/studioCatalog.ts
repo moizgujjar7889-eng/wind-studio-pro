@@ -1,9 +1,6 @@
-export type HairStyle = 'wavy-bob' | 'long-waves' | 'layered-auburn' | 'high-ponytail';
-export type BodiceStyle = 'halter' | 'sweetheart' | 'scoop' | 'strappy' | 'puff-sleeve' | 'wrap';
-export type SkirtPattern = 'pleats' | 'floral' | 'silk-sheen' | 'polka' | 'tiered' | 'satin-wrap';
-export type ParticleTheme = 'sea-mist' | 'golden-motes' | 'sakura' | 'city-leaves' | 'meadow-seeds';
 export type ExpressionMode = 'auto' | 'smile' | 'playful' | 'laugh' | 'wink';
-export type WindDirection = 'up' | 'left' | 'right';
+export type WindDirection = 'left' | 'up' | 'right';
+export type ParticleTheme = 'sakura' | 'city-leaves' | 'golden-motes' | 'snow' | 'none';
 
 export interface ModelProfile {
   id: string;
@@ -12,41 +9,21 @@ export interface ModelProfile {
   tagline: string;
   defaultDressId: string;
   skinBase: string;
-  skinShadow: string;
-  skinHighlight: string;
-  blushColor: string;
+  hairPrimary: string;
   lipColor: string;
   eyeColor: string;
-  hairStyle: HairStyle;
-  hairPrimary: string;
-  hairShadow: string;
-  hairHighlight: string;
-  heightScale: number;
-  hipWidthScale: number;
 }
 
 export interface DressStyle {
   id: string;
   name: string;
   fabricLabel: string;
-  bodiceStyle: BodiceStyle;
-  skirtPattern: SkirtPattern;
   primaryColor: string;
   secondaryColor: string;
-  shadowColor: string;
   highlightColor: string;
   accentColor: string;
-  liningColor: string;
-  shortsColor: string;
-  shoeColor: string;
-  /** Higher = rises easier in gentle breeze */
-  liftSensitivity: number;
-  /** Speed of fabric ripple wave */
-  flutterFreq: number;
-  /** Outward flare width multiplier */
-  flareSpread: number;
-  /** Damping factor (lower = bouncier silk/chiffon, higher = structured cotton) */
-  damping: number;
+  skirtPattern: 'pleats' | 'polka' | 'floral' | 'tiered' | 'silk-sheen' | 'satin-wrap' | 'plain';
+  hemLength: number; // 0-1 relative
 }
 
 export interface LocationPlace {
@@ -56,244 +33,169 @@ export interface LocationPlace {
   imageUrl: string;
   fallbackGradient: string;
   particleTheme: ParticleTheme;
-  particleColor: string;
-  /** Normalized vertical position of feet (0 = top, 1 = bottom) */
-  groundYRatio: number;
-  ambientLightTint: string;
-  shadowAlpha: number;
 }
 
 export const MODELS: ModelProfile[] = [
   {
-    id: 'maya',
-    name: 'Maya',
-    origin: 'Classic Studio',
-    tagline: 'Playful & iconic with effortless charm',
-    defaultDressId: 'ivory-pleats',
-    skinBase: '#F2C6A9',
-    skinShadow: '#DCA282',
-    skinHighlight: '#FCE0CC',
-    blushColor: 'rgba(236, 110, 122, 0.36)',
-    lipColor: '#C94A5A',
-    eyeColor: '#5B6E4A',
-    hairStyle: 'wavy-bob',
-    hairPrimary: '#4B3222',
-    hairShadow: '#2E1D12',
-    hairHighlight: '#7A563E',
-    heightScale: 1.0,
-    hipWidthScale: 1.0,
+    id: 'aria',
+    name: 'Aria',
+    origin: 'Tokyo',
+    tagline: 'Soft breeze muse',
+    defaultDressId: 'sakura-pleat',
+    skinBase: '#F2D2C0',
+    hairPrimary: '#2A1A14',
+    lipColor: '#C45C6A',
+    eyeColor: '#3D2B1F',
   },
   {
-    id: 'aisha',
-    name: 'Aisha',
-    origin: 'Sunlit Editorial',
-    tagline: 'Warm, expressive & radiant in any breeze',
-    defaultDressId: 'sunflower-floral',
-    skinBase: '#DDA982',
-    skinShadow: '#BA8159',
-    skinHighlight: '#EFC3A0',
-    blushColor: 'rgba(222, 96, 102, 0.34)',
-    lipColor: '#B44954',
-    eyeColor: '#4E3422',
-    hairStyle: 'long-waves',
-    hairPrimary: '#1E1614',
-    hairShadow: '#0F0A09',
-    hairHighlight: '#43332E',
-    heightScale: 1.01,
-    hipWidthScale: 1.02,
+    id: 'luna',
+    name: 'Luna',
+    origin: 'Paris',
+    tagline: 'Evening glow',
+    defaultDressId: 'midnight-silk',
+    skinBase: '#E8C4B0',
+    hairPrimary: '#1C1210',
+    lipColor: '#A13D4A',
+    eyeColor: '#2C2218',
   },
   {
-    id: 'zara',
-    name: 'Zara',
-    origin: 'Parisian Chic',
-    tagline: 'Poised smile with lively reactions',
-    defaultDressId: 'crimson-silk',
-    skinBase: '#F7D3BE',
-    skinShadow: '#E2AF95',
-    skinHighlight: '#FFE8DA',
-    blushColor: 'rgba(240, 115, 130, 0.35)',
-    lipColor: '#BD3348',
-    eyeColor: '#3A725E',
-    hairStyle: 'layered-auburn',
-    hairPrimary: '#7C3221',
-    hairShadow: '#4F1B10',
-    hairHighlight: '#B0533A',
-    heightScale: 0.99,
-    hipWidthScale: 0.98,
+    id: 'mila',
+    name: 'Mila',
+    origin: 'Seoul',
+    tagline: 'Playful wind',
+    defaultDressId: 'polka-day',
+    skinBase: '#F5D9C8',
+    hairPrimary: '#3B2418',
+    lipColor: '#D46A78',
+    eyeColor: '#2E2319',
   },
   {
-    id: 'sana',
-    name: 'Sana',
-    origin: 'Coastal Breeze',
-    tagline: 'Bright laugh & breezy energy',
-    defaultDressId: 'sky-polka',
-    skinBase: '#C88D68',
-    skinShadow: '#A26B48',
-    skinHighlight: '#DFA987',
-    blushColor: 'rgba(218, 88, 104, 0.36)',
-    lipColor: '#A94152',
-    eyeColor: '#3B281E',
-    hairStyle: 'high-ponytail',
-    hairPrimary: '#241B19',
-    hairShadow: '#120D0C',
-    hairHighlight: '#4C3C37',
-    heightScale: 1.0,
-    hipWidthScale: 1.0,
+    id: 'nova',
+    name: 'Nova',
+    origin: 'New York',
+    tagline: 'City energy',
+    defaultDressId: 'satin-wrap',
+    skinBase: '#EFD0BA',
+    hairPrimary: '#1A100C',
+    lipColor: '#B84A58',
+    eyeColor: '#241C14',
   },
 ];
 
 export const DRESSES: DressStyle[] = [
   {
-    id: 'ivory-pleats',
-    name: 'Ivory Pleated Classic',
-    fabricLabel: 'Silk Georgette',
-    bodiceStyle: 'halter',
+    id: 'sakura-pleat',
+    name: 'Sakura Pleats',
+    fabricLabel: 'Soft chiffon',
+    primaryColor: '#FFB7CF',
+    secondaryColor: '#F48FB1',
+    highlightColor: '#FFE0EC',
+    accentColor: '#E91E63',
     skirtPattern: 'pleats',
-    primaryColor: '#FAF5EC',
-    secondaryColor: '#EFE6D5',
-    shadowColor: '#D6C8B0',
-    highlightColor: '#FFFFFF',
-    accentColor: '#E5D5BA',
-    liningColor: '#F3EBDD',
-    shortsColor: '#F5EFE6',
-    shoeColor: '#F6EFE4',
-    liftSensitivity: 1.05,
-    flutterFreq: 8.2,
-    flareSpread: 1.15,
-    damping: 0.84,
+    hemLength: 0.72,
   },
   {
-    id: 'sunflower-floral',
-    name: 'Sunflower Floral Midi',
-    fabricLabel: 'Breezy Cotton',
-    bodiceStyle: 'sweetheart',
-    skirtPattern: 'floral',
-    primaryColor: '#FFF5DB',
-    secondaryColor: '#F6DC97',
-    shadowColor: '#D7B975',
-    highlightColor: '#FFFDF5',
-    accentColor: '#E89B2D',
-    liningColor: '#FBF0D3',
-    shortsColor: '#FFF8E8',
-    shoeColor: '#C58F5E',
-    liftSensitivity: 0.92,
-    flutterFreq: 7.0,
-    flareSpread: 1.08,
-    damping: 0.87,
-  },
-  {
-    id: 'crimson-silk',
-    name: 'Crimson Silk Skater',
-    fabricLabel: 'Satin Silk',
-    bodiceStyle: 'scoop',
+    id: 'midnight-silk',
+    name: 'Midnight Silk',
+    fabricLabel: 'Liquid silk',
+    primaryColor: '#1A1A2E',
+    secondaryColor: '#16213E',
+    highlightColor: '#0F3460',
+    accentColor: '#E94560',
     skirtPattern: 'silk-sheen',
-    primaryColor: '#C82942',
-    secondaryColor: '#9E1A30',
-    shadowColor: '#6E0F1F',
-    highlightColor: '#EE6278',
-    accentColor: '#F2B8C2',
-    liningColor: '#A81E34',
-    shortsColor: '#2B161B',
-    shoeColor: '#24181C',
-    liftSensitivity: 1.0,
-    flutterFreq: 8.8,
-    flareSpread: 1.2,
-    damping: 0.82,
+    hemLength: 0.85,
   },
   {
-    id: 'sky-polka',
-    name: 'Sky Polka-Dot Chiffon',
-    fabricLabel: 'Airy Chiffon',
-    bodiceStyle: 'strappy',
+    id: 'polka-day',
+    name: 'Polka Day',
+    fabricLabel: 'Cotton blend',
+    primaryColor: '#FFFFFF',
+    secondaryColor: '#F5F5F5',
+    highlightColor: '#FFF8F0',
+    accentColor: '#FF6B6B',
     skirtPattern: 'polka',
-    primaryColor: '#5EA8E6',
-    secondaryColor: '#3E88CC',
-    shadowColor: '#2864A0',
-    highlightColor: '#98CEFA',
-    accentColor: '#FFFFFF',
-    liningColor: '#7AB9EE',
-    shortsColor: '#EBF5FF',
-    shoeColor: '#F4F7FA',
-    liftSensitivity: 1.14,
-    flutterFreq: 9.4,
-    flareSpread: 1.22,
-    damping: 0.81,
+    hemLength: 0.65,
   },
   {
-    id: 'lavender-tiered',
-    name: 'Lavender Tiered Ruffle',
-    fabricLabel: 'Layered Organza',
-    bodiceStyle: 'puff-sleeve',
-    skirtPattern: 'tiered',
-    primaryColor: '#C5A3E8',
-    secondaryColor: '#A47ED2',
-    shadowColor: '#7853A8',
-    highlightColor: '#E2CCF7',
-    accentColor: '#F3E8FF',
-    liningColor: '#B590DE',
-    shortsColor: '#F2EAFB',
-    shoeColor: '#E8DCF5',
-    liftSensitivity: 1.08,
-    flutterFreq: 7.8,
-    flareSpread: 1.18,
-    damping: 0.85,
-  },
-  {
-    id: 'emerald-wrap',
-    name: 'Emerald Satin Wrap',
-    fabricLabel: 'Fluid Satin',
-    bodiceStyle: 'wrap',
+    id: 'satin-wrap',
+    name: 'Satin Wrap',
+    fabricLabel: 'Satin',
+    primaryColor: '#C9A86C',
+    secondaryColor: '#A67C52',
+    highlightColor: '#E8D5A3',
+    accentColor: '#8B5A2B',
     skirtPattern: 'satin-wrap',
-    primaryColor: '#188464',
-    secondaryColor: '#0E6249',
-    shadowColor: '#084130',
-    highlightColor: '#48B996',
-    accentColor: '#D6F2E7',
-    liningColor: '#126E53',
-    shortsColor: '#122922',
-    shoeColor: '#C9A875',
-    liftSensitivity: 0.96,
-    flutterFreq: 7.5,
-    flareSpread: 1.12,
-    damping: 0.86,
+    hemLength: 0.78,
+  },
+  {
+    id: 'floral-meadow',
+    name: 'Floral Meadow',
+    fabricLabel: 'Light linen',
+    primaryColor: '#E8F5E9',
+    secondaryColor: '#C8E6C9',
+    highlightColor: '#F1F8E9',
+    accentColor: '#81C784',
+    skirtPattern: 'floral',
+    hemLength: 0.7,
+  },
+  {
+    id: 'tiered-rose',
+    name: 'Tiered Rose',
+    fabricLabel: 'Organza',
+    primaryColor: '#FCE4EC',
+    secondaryColor: '#F8BBD0',
+    highlightColor: '#FFF0F5',
+    accentColor: '#EC407A',
+    skirtPattern: 'tiered',
+    hemLength: 0.8,
+  },
+  {
+    id: 'ocean-wave',
+    name: 'Ocean Wave',
+    fabricLabel: 'Soft jersey',
+    primaryColor: '#B3E5FC',
+    secondaryColor: '#81D4FA',
+    highlightColor: '#E1F5FE',
+    accentColor: '#0288D1',
+    skirtPattern: 'pleats',
+    hemLength: 0.68,
+  },
+  {
+    id: 'ember-glow',
+    name: 'Ember Glow',
+    fabricLabel: 'Velvet soft',
+    primaryColor: '#FF7043',
+    secondaryColor: '#E64A19',
+    highlightColor: '#FFAB91',
+    accentColor: '#BF360C',
+    skirtPattern: 'plain',
+    hemLength: 0.75,
   },
 ];
 
 export const PLACES: LocationPlace[] = [
   {
     id: 'bedroom',
-    name: 'Bedroom',
-    atmosphere: 'Bright morning room',
+    name: 'Soft Bedroom',
+    atmosphere: 'Warm morning light',
     imageUrl: '/places/bedroom.jpg',
-    fallbackGradient: 'linear-gradient(180deg, #e7e5e4 0%, #d6d3d1 55%, #a16207 100%)',
+    fallbackGradient: 'linear-gradient(160deg, #e8d5c4 0%, #c9a98a 100%)',
     particleTheme: 'golden-motes',
-    particleColor: 'rgba(255, 244, 214, 0.65)',
-    groundYRatio: 0.92,
-    ambientLightTint: 'rgba(255, 244, 220, 0.12)',
-    shadowAlpha: 0.34,
-  },
-  {
-    id: 'house',
-    name: 'House Front',
-    atmosphere: 'Evening street',
-    imageUrl: '/places/house.jpg',
-    fallbackGradient: 'linear-gradient(180deg, #6366f1 0%, #a78bfa 45%, #44403c 100%)',
-    particleTheme: 'city-leaves',
-    particleColor: 'rgba(255, 220, 170, 0.70)',
-    groundYRatio: 0.93,
-    ambientLightTint: 'rgba(255, 200, 150, 0.12)',
-    shadowAlpha: 0.40,
   },
   {
     id: 'cafe',
-    name: 'Street Cafe',
-    atmosphere: 'Sunny cobblestone terrace',
+    name: 'Paris Café',
+    atmosphere: 'Golden hour terrace',
     imageUrl: '/places/cafe.jpg',
-    fallbackGradient: 'linear-gradient(180deg, #78716c 0%, #a8a29e 50%, #d6d3d1 100%)',
-    particleTheme: 'golden-motes',
-    particleColor: 'rgba(255, 232, 168, 0.68)',
-    groundYRatio: 0.90,
-    ambientLightTint: 'rgba(255, 238, 200, 0.12)',
-    shadowAlpha: 0.38,
+    fallbackGradient: 'linear-gradient(160deg, #d4a574 0%, #8b5a2b 100%)',
+    particleTheme: 'city-leaves',
+  },
+  {
+    id: 'house',
+    name: 'Suburban Dusk',
+    atmosphere: 'Quiet evening glow',
+    imageUrl: '/places/house.jpg',
+    fallbackGradient: 'linear-gradient(160deg, #7b8fa1 0%, #3d4f5f 100%)',
+    particleTheme: 'none',
   },
 ];
